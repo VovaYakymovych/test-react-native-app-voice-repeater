@@ -1,50 +1,46 @@
-# Welcome to your Expo app 👋
+# Voice repeater (Expo)
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+Застосунок записує мову з мікрофона після перевищення порогу гучності, зупиняє запис після тиші, відтворює фрагмент з підвищеним pitch (`expo-av`). Персонаж відображається через `rive-react-native`. Зовнішні сервіси не використовуються.
 
-## Get started
+## Структура проєкту та відповідальність
 
-1. Install dependencies
+### Екран і маршрутизація
 
-   ```bash
-   npm install
-   ```
+| Шлях | Призначення |
+|------|-------------|
+| `app/_layout.tsx` | Кореневий layout додатку (Expo Router). |
+| `app/(tabs)/_layout.tsx` | Конфігурація вкладок нижньої панелі. |
+| `app/(tabs)/index.tsx` | Головний екран repeater: підключення хука аудіо, Rive, текст стану, помилки. |
+| `app/modal.tsx` | Маршрут модального вікна (шаблон Expo Router). |
 
-2. Start the app
+### Логіка repeater
 
-   ```bash
-   npx expo start
-   ```
+| Шлях | Призначення |
+|------|-------------|
+| `hooks/use-repeater-audio.ts` | Цикл роботи: дозвіл на мікрофон, моніторинг metering, перехід monitoring → voice recording, зупинка по тиші, відтворення, повторний запуск моніторингу; cleanup у `useEffect`. |
+| `lib/repeater/constants.ts` | Числові налаштування: поріг dB, тривалість тиші, інтервал опитування, швидкість відтворення (pitch), обрізка пре/пост тиші. |
+| `lib/repeater/audio.ts` | Створення запису з metering, режими `Audio.setAudioModeAsync` для запису/відтворення, читання metering, зупинка запису. |
+| `lib/repeater/clip.ts` | Розрахунок кінцевої позиції відтворення для обрізки тиші в кінці кліпу. |
+| `lib/repeater/rive.ts` | Оновлення входів state machine Rive (`idle` / `listening` / `playing`) за іменами з конкретного `.riv`. |
 
-In the output, you'll find options to open the app in a
+### UI repeater
 
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
+| Шлях | Призначення |
+|------|-------------|
+| `components/repeater/mic-level-badge.tsx` | Індикатор увімкненого мікрофона, поточне значення metering і поріг у dB, смуга рівня. |
 
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
+### Ресурси
 
-## Get a fresh project
+| Шлях | Призначення |
+|------|-------------|
+| `assets/rive/wave-hear-and-talk.riv` | Файл анімації Rive для персонажа. |
 
-When you're ready, run:
+
+## Запуск
 
 ```bash
-npm run reset-project
+npm install
+npx expo start
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Для нативних можливостей (Rive, стабільний доступ до мікрофона) потрібен development build: `npx expo run:ios` або `npx expo run:android`.

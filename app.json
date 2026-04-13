@@ -9,7 +9,11 @@
     "userInterfaceStyle": "automatic",
     "newArchEnabled": true,
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.anonymous.test",
+      "infoPlist": {
+        "NSMicrophoneUsageDescription": "We use the microphone to record your voice and play it back with a higher pitch."
+      }
     },
     "android": {
       "adaptiveIcon": {
